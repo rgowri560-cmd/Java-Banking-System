@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Collection Banking System</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 900px; margin: auto; }
+        header { background: #1e3a8a; color: white; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 24px; }
+        header p { margin: 5px 0 0; opacity: 0.9; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .card h3 { margin-top: 0; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 14px; }
+        button { background: #2563eb; color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #1d4ed8; }
+        .btn-green { background: #16a34a; }
+        .btn-green:hover { background: #15803d; }
+        .btn-orange { background: #ea580c; }
+        .btn-orange:hover { background: #c2410c; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; }
+        .log { background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 13px; max-height: 180px; overflow-y: auto; }
+        .badge { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🏦 Java Collection Banking System</h1>
+        <p>Interactive Web Simulation (HashMap Account Storage & ArrayList Transaction Logs)</p>
+    </header>
+
+    <div class="grid">
+        <!-- Create Account -->
+        <div class="card">
+            <h3>1. Create Account</h3>
+            <input type="text" id="newAccNo" placeholder="Account Number (e.g., 1003)">
+            <input type="text" id="newHolder" placeholder="Account Holder Name">
+            <input type="number" id="newDeposit" placeholder="Initial Deposit (₹)">
+            <button class="btn-green" onclick="createAccount()">Create Account</button>
+        </div>
+
+        <!-- Deposit / Withdraw -->
+        <div class="card">
+            <h3>2. Deposit / Withdraw</h3>
+            <input type="text" id="dwAccNo" placeholder="Account Number">
+            <input type="number" id="dwAmount" placeholder="Amount (₹)">
+            <button onclick="deposit()">Deposit Money</button>
+            <button class="btn-orange" onclick="withdraw()">Withdraw Money</button>
+        </div>
+
+        <!-- Transfer Funds -->
+        <div class="card">
+            <h3>3. Transfer Funds</h3>
+            <input type="text" id="fromAcc" placeholder="Sender Account No">
+            <input type="text" id="toAcc" placeholder="Receiver Account No">
+            <input type="number" id="transAmount" placeholder="Transfer Amount (₹)">
+            <button onclick="transfer()">Transfer Money</button>
+        </div>
+    </div>
+
+    <!-- Accounts Table (HashMap Simulation) -->
+    <div class="card" style="margin-bottom: 20px;">
+        <h3>Active Bank Accounts <span class="badge">Map&lt;String, Account&gt;</span></h3>
+        <table>
+            <thead>
+                <tr><th>Account No</th><th>Holder Name</th><th>Balance (₹)</th></tr>
+            </thead>
+            <tbody id="accountsTable"></tbody>
+        </table>
+    </div>
+
+    <!-- Transaction History (ArrayList Simulation) -->
+    <div class="card">
+        <h3>Transaction Audit Log <span class="badge">List&lt;String&gt;</span></h3>
+        <div class="log" id="txLog"></div>
+    </div>
+</div>
+
+<script>
+    const accounts = {
+        "1001": { name: "Aarav Sharma", balance: 5000 },
+        "1002": { name: "Priya Patel", balance: 3000 }
+    };
+
+    const transactions = [
+        "[System] Initialized HashMap with sample accounts 1001 and 1002."
+    ];
+
+    function addLog(msg) {
+        const time = new Date().toLocaleTimeString();
+        transactions.unshift(`[${time}] ${msg}`);
+        render();
+    }
+
+    function createAccount() {
+        const acc = document.getElementById("newAccNo").value.trim();
+        const name = document.getElementById("newHolder").value.trim();
+        const amt = parseFloat(document.getElementById("newDeposit").value);
+        if (!acc || !name || isNaN(amt) || amt < 0) return alert("Enter valid details!");
+        if (accounts[acc]) return alert("Account number already exists in HashMap!");
+        accounts[acc] = { name: name, balance: amt };
+        addLog(`Created Account ${acc} (${name}) with ₹${amt}`);
+        document.getElementById("newAccNo").value = "";
+        document.getElementById("newHolder").value = "";
+        document.getElementById("newDeposit").value = "";
+    }
+
+    function deposit() {
+        const acc = document.getElementById("dwAccNo").value.trim();
+        const amt = parseFloat(document.getElementById("dwAmount").value);
+        if (!accounts[acc]) return alert("Account not found!");
+        if (isNaN(amt) || amt <= 0) return alert("Enter a valid amount!");
+        accounts[acc].balance += amt;
+        addLog(`Deposited ₹${amt} to ${acc} | New Balance: ₹${accounts[acc].balance}`);
+    }
+
+    function withdraw() {
+        const acc = document.getElementById("dwAccNo").value.trim();
+        const amt = parseFloat(document.getElementById("dwAmount").value);
+        if (!accounts[acc]) return alert("Account not found!");
+        if (isNaN(amt) || amt <= 0 || accounts[acc].balance < amt) return alert("Insufficient funds or invalid amount!");
+        accounts[acc].balance -= amt;
+        addLog(`Withdrew ₹${amt} from ${acc} | New Balance: ₹${accounts[acc].balance}`);
+    }
+
+    function transfer() {
+        const from = document.getElementById("fromAcc").value.trim();
+        const to = document.getElementById("toAcc").value.trim();
+        const amt = parseFloat(document.getElementById("transAmount").value);
+        if (!accounts[from] || !accounts[to]) return alert("One or both account numbers are invalid!");
+        if (from === to) return alert("Cannot transfer to the same account!");
+        if (isNaN(amt) || amt <= 0 || accounts[from].balance < amt) return alert("Insufficient funds!");
+        accounts[from].balance -= amt;
+        accounts[to].balance += amt;
+        addLog(`Transferred ₹${amt} from ${from} to ${to}`);
+    }
+
+    function render() {
+        const tbody = document.getElementById("accountsTable");
+        tbody.innerHTML = "";
+        for (const [accNo, data] of Object.entries(accounts)) {
+            tbody.innerHTML += `<tr><td><strong>${accNo}</strong></td><td>${data.name}</td><td>₹${data.balance.toFixed(2)}</td></tr>`;
+        }
+        document.getElementById("txLog").innerHTML = transactions.map(t => `<div>${t}</div>`).join("");
+    }
+
+    render();
+</script>
+</body>
+                                   </html>
+                                   
